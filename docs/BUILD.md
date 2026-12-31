@@ -82,3 +82,11 @@ If you keep the data pack elsewhere on the SD card (for example
 - Activity: `android.app.NativeActivity`
 - `profile_h` in the data pack must match the profile the APK was built with;
   rebuild both after editing any `.tsv`.
+- Do not link the host against the NDK `libvulkan.so` stub: it makes
+  `libdmhost.so` depend on `libvulkan.so.1`, which cannot be resolved in the
+  app sandbox and kills the process before it logs anything. Verify with
+  `readelf -d libdmhost.so | grep NEEDED`.
+- After changing a profile, a host-only rebuild can be swapped into an
+  existing APK (same signer, keeps assets) with `apkdriver.py <old.apk>
+  <new.apk> <signing-key.json> --host <libdmhost.so>`, and the active data
+  pack's `nx2a-data.json` `profile_h` updated to the new header hash.

@@ -22,12 +22,12 @@ romfs_marker	Data/sharedassets56.resource
 zip_store	.assets:.dat:.resource:.ress:.metallib
 
 # ---- Memory ----
-# the NPDM declares 16 MB of system resource (virtual address memory) and main sets a heap: a 5 GB block with a large alias region; the heap check sizes the heap region from the heap the game asks for
+# the NPDM declares 16 MB of system resource (virtual address memory). Unity maps its own regions instead of setting a heap: keep app_pool at 1 GB so StandardAllocator's ~1 GB region leaves room in the 4.375 GB alias region (the 3.21 GB pool fills it at ~1.7 s with AllocateAddressRegion 0x1803 and SIGSEGV)
 # porter: 1.75 GB more stack region than the default (0x10000000), and the block with it, as Horizon has, for Unity's bursts of threads with 8 and 16 MB stacks
 mem_reserve	0x1b0000000
 mem_alias	0x118000000
 mem_stack	0x80000000
-app_pool	0xCD500000
+app_pool	0x40000000
 # the NPDM declares 16 MB of system resource
 sys_resource	0x1000000
 

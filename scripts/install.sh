@@ -4,8 +4,8 @@
 set -euo pipefail
 
 PKG=org.nx2a.t0100b9201406a000
-APK="${1:-/sdcard/Download/NeonWhite-port/NeonWhite.apk}"
-DATA="${2:-/sdcard/NeonWhite-data}"
+APK="${1:-./out/NeonWhite.apk}"
+DATA="${2:-./out/NeonWhite-data}"
 DEST="/sdcard/Android/data/$PKG/files"
 
 adb_ready() { command -v adb >/dev/null 2>&1 && [ -n "$(adb devices 2>/dev/null | awk 'NR>1 && $2=="device"')" ]; }

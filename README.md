@@ -3,8 +3,10 @@
 Experimental Android port of **Neon White** (title ID `0100B9201406A000`, SDK 13)
 using [nx2android](https://github.com/shirai91/nx2android).
 
-> **Status: not working yet.** The APK installs but the game exits silently on
-> launch. See [`docs/STATUS.md`](docs/STATUS.md) for what has been tried.
+> **Status: boots and renders on a rooted Galaxy S23 (SM-S911B, Adreno 740,
+> Android 16) with the system Vulkan driver.** Unity reaches the title screen
+> and renders at ~60 fps with the intro movie playing. See
+> [`docs/STATUS.md`](docs/STATUS.md) for details and the memory-profile fix.
 
 ## Repository layout
 
@@ -12,7 +14,7 @@ using [nx2android](https://github.com/shirai91/nx2android).
 |------|------------|
 | `0100B9201406A000/` | Provisional nx2android game profile (guessed from a dump survey) |
 | `docs/BUILD.md` | How to build the APK and data pack from your own dump |
-| `docs/STATUS.md` | Current debug status, known issues and checklist |
+| `docs/STATUS.md` | Current status, memory-profile notes, checklist |
 | `scripts/install.sh` | Install APK + data pack on the device (root or adb) |
 | `scripts/monitor.sh` | Relaunch loop that captures `log.txt` and crash logs |
 
@@ -30,7 +32,7 @@ No APK, no extracted game data, no shaders and no keys are hosted here.
 
 | GPU | Driver | Notes |
 |-----|--------|-------|
-| Adreno | Turnip (Mesa) | Recommended - best compatibility |
+| Adreno | System / Turnip | Tested with the system driver on Adreno 740 (SM-S911B, Android 16); Turnip is optional |
 | Mali | PanVK (kbase) | Experimental - requires Mali v6+ |
 | Xclipse | RADV-Xclipse | Exynos 2200/2400 |
 | PowerVR | System driver only | No custom driver available |
@@ -44,7 +46,8 @@ No APK, no extracted game data, no shaders and no keys are hosted here.
 ## Profile notes
 
 - **SDK 13**: NVN object sizes differ from SDK 16 profiles.
-- **No heap check**: heap values are guesses that boot in the Mac host.
+- **Memory**: Unity with no heap; `app_pool` is set to 1 GB so the game's
+  address regions fit in the 4.375 GB alias region (see `docs/STATUS.md`).
 - **Unity shaders**: Shader objects inside UnityFS bundles; shader maps are
   provisional.
 - Data pack `profile_h` must match the APK's profile hash - rebuild both after

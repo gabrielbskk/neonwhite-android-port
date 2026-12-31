@@ -2,20 +2,52 @@
 
 ## Current state
 
-- Experimental port, provisional profile (`0100B9201406A000/`), built with nx2android.
-- The APK installs, but the game **exits silently right after launch**:
-  process starts and dies, no crash buffer entry, no tombstone, no logcat
-  output from the app.
-- No shader capture has been made on device yet.
+**Boots and renders on device.** Tested on a rooted Samsung Galaxy S23
+(SM-S911B, Snapdragon 8 Gen 2 / Adreno 740, Android 16) with the system Adreno
+Vulkan driver (512.676.1); Turnip was not needed.
+
+- Unity initialises and the game renders at ~60 fps (frame time p50 ~16.7 ms).
+- Intro movie decodes and plays, then the title screen appears (`NEW GAME` /
+  `OPTIONS`) with the on-screen gamepad overlay.
+- No crash during a 45 s run; `saves/`, `vk_pipelines.bin` and
+  `vk_pipeline_cache.bin` are created in the app's files folder.
+- The host library must not have a `DT_NEEDED` entry for `libvulkan.so.1`
+  (that was the cause of the earlier silent launch death). Check with
+  `readelf -d libdmhost.so | grep NEEDED`. The current Android host loads the
+  system Vulkan driver through `dlopen("libvulkan.so")` instead.
+
+Not yet verified: actual gameplay past the title screen, save persistence
+across restarts, long sessions, and other GPUs/drivers.
+
+## Memory profile
+
+Neon White is Unity with virtual address memory and **no heap** set. The
+profile uses:
+
+| Key | Value | Why |
+|-----|-------|-----|
+| `mem_reserve` | `0x1b0000000` | 6.75 GB guest block |
+| `mem_alias` | `0x118000000` | 4.375 GB alias region |
+| `mem_stack` | `0x80000000` | 2 GB stack region (Unity thread bursts) |
+| `app_pool` | `0x40000000` | 1 GB application pool |
+
+With the default 3.21 GB pool (`0xCD500000`), Unity's `StandardAllocator`
+takes almost the whole pool (~3.14 GB) as one address region at startup; the
+game then reserves its own regions above it and exhausts the 4.375 GB alias
+region at ~1.7 s (`AllocateAddressRegion` refused with `0x1803`), crashing with
+`SIGSEGV` in guest code. Lowering `app_pool` to 1 GB leaves room in the alias
+region: the allocator takes ~0.94 GB and the game's own regions reach about
++3.3 GB of 4.38 GB during movie/menu loading, with no refusals.
 
 ## Profile details
 
 - SDK **13** (not the SDK 16 some known-working profiles use), so NVN object
   sizes differ from those profiles.
-- **No heap check** was run on device; the heap values are guesses that boot in
-  the Mac host.
-- Unity game: shaders are `Shader` objects inside UnityFS bundles; shader
-  mapping TSVs are provisional.
+- No heap check was needed after switching to the 1 GB pool.
+- Unity shaders are `Shader` objects inside UnityFS bundles; shader mapping
+  TSVs are still provisional.
+- Data pack `profile_h` in `nx2a-data.json` must match the profile the host
+  was built with. Rebuild both after editing any `.tsv`.
 
 ## Debugging checklist
 
@@ -28,21 +60,22 @@ cat /sdcard/Android/data/org.nx2a.t0100b9201406a000/files/log.txt
 cat /sdcard/Android/data/org.nx2a.t0100b9201406a000/files/log.prev.txt
 ```
 
-If `log.txt` is empty or missing, the failure happens before
-`ANativeActivity_onCreate` gets far enough to open the log (loader, activity
-creation, or the files folder is missing / not writable).
+Look for `AllocateAddressRegion ... refused` / `result 0x1803` (memory
+profile), `CRASH sig=11` (guest crash with `pc=main+offset`), or a `[RED]`
+line. `[dm] guest AS ... alias ... stack ...` shows the active layout.
 
 Other things to check:
 
-1. **Data pack location** - the app reads `RomFS/`, `env.txt`, `shaders.dmsv`
-   from `/sdcard/Android/data/org.nx2a.t0100b9201406a000/files/`; a copy in
-   another folder is only used with `DM_ROMFS=...` plus **All files access**.
-2. **Vulkan driver** - Adreno needs Turnip for best results; check
-   `getprop ro.hardware.vulkan` and whether the app packed a driver.
+1. **Data pack location** - the app reads `RomFS/`, `env.txt`,
+   `shaders.dmsv` from
+   `/sdcard/Android/data/org.nx2a.t0100b9201406a000/files/`; a copy in another
+   folder is only used with `DM_ROMFS=...` plus **All files access**.
+2. **Vulkan driver** - the system Adreno driver works; if switching drivers
+   pack one with `--extra-so` / `apkdriver.py`.
 3. **Crash buffers** - `logcat -b crash -d`, `/data/tombstones/`,
    `dmesg | tail`, and `logcat -d | grep -iE "nx2a|dmhost|DEBUG|SIG"`.
-4. **Heap / memory layout** - if the log stops in guest code, the guessed
-   `mem_*` / `app_pool` values in `game.tsv` are the likely suspects.
+4. **Heap / memory layout** - if the log stops in guest code, check the
+   `mem_*` / `app_pool` values in `game.tsv` first.
 5. **Shader translation** - if it reaches graphics init, capture shaders on
    device (`DM_VK_CAPTURE` or the profile's shader capture path).
 
