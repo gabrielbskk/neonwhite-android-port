@@ -1,3 +1,9 @@
+# Local game files and build outputs - never committed
 NeonWhite-data/
 *.apk
 *.log
+prod.keys
+*.nsp
+*.xci
+out/
+build/
