@@ -9,15 +9,18 @@ Vulkan driver (512.676.1); Turnip was not needed.
 - Unity initialises and the game renders at ~60 fps (frame time p50 ~16.7 ms).
 - Intro movie decodes and plays, then the title screen appears (`NEW GAME` /
   `OPTIONS`) with the on-screen gamepad overlay.
-- No crash during a 45 s run; `saves/`, `vk_pipelines.bin` and
+- **Gameplay itself is playable**: confirmed entering a real level and
+  playing with the on-screen gamepad overlay (~46 fps, SoC ~64 °C on the
+  SM-S911B).
+- No crash during the session; `saves/`, `vk_pipelines.bin` and
   `vk_pipeline_cache.bin` are created in the app's files folder.
 - The host library must not have a `DT_NEEDED` entry for `libvulkan.so.1`
   (that was the cause of the earlier silent launch death). Check with
   `readelf -d libdmhost.so | grep NEEDED`. The current Android host loads the
   system Vulkan driver through `dlopen("libvulkan.so")` instead.
 
-Not yet verified: actual gameplay past the title screen, save persistence
-across restarts, long sessions, and other GPUs/drivers.
+Not yet verified: save persistence across restarts, long sessions / thermal
+sustained performance, and other GPUs/drivers.
 
 ## Memory profile
 
