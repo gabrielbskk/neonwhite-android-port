@@ -63,7 +63,18 @@ neonwhite-android-port/
 
 ---
 
-## 🚀 Quick Start
+## 📋 Requirements
+
+| | Minimum (estimated) | Tested / Recommended |
+|---|---|---|
+| **Android** | 10 (API 29) | 14+ (One UI 6 / HyperOS / Pixel UI) |
+| **GPU** | Vulkan 1.1+ | **Adreno 740/730/660/650** (system driver) |
+| **Storage** | ~5.5 GB free | 8 GB+ (data pack 4.9 GB + cache) |
+| **RAM** | **6 GB** ⚠️ | **8 GB+** (S23 = 8 GB) |
+| **Access** | ADB | Root (Termux) or ADB |
+
+> ⚠️ **RAM/Storage are estimated** — only tested on **one device** (Galaxy S23, 8 GB RAM).  
+> 4 GB devices **will OOM**; 6 GB *might* work but untested. GPU requirements based on Vulkan 1.1+ availability.
 
 ### Prerequisites
 - Your own legally dumped **Neon White NSP/XCI** + `prod.keys`
