@@ -6,21 +6,47 @@
 (SM-S911B, Snapdragon 8 Gen 2 / Adreno 740, Android 16) with the system Adreno
 Vulkan driver (512.676.1); Turnip was not needed.
 
-- Unity initialises and the game renders at ~60 fps (frame time p50 ~16.7 ms).
+- Unity initialises and the game renders.
 - Intro movie decodes and plays, then the title screen appears (`NEW GAME` /
   `OPTIONS`) with the on-screen gamepad overlay.
 - **Gameplay itself is playable**: confirmed entering a real level and
-  playing with the on-screen gamepad overlay (~46 fps, SoC ~64 °C on the
+  playing with the on-screen gamepad overlay (~46 fps baseline, SoC ~64 °C on the
   SM-S911B).
-- No crash during the session; `saves/`, `vk_pipelines.bin` and
+- With optimizations (handheld + MT replay + GPU turbo + pace measure):
+  gameplay ~60 fps sustained (frame time p50 ~16.7 ms, p95 ~20 ms, 0 dropped frames over 4500 frames).
+- No crash during sessions; `saves/`, `vk_pipelines.bin` and
   `vk_pipeline_cache.bin` are created in the app's files folder.
 - The host library must not have a `DT_NEEDED` entry for `libvulkan.so.1`
   (that was the cause of the earlier silent launch death). Check with
   `readelf -d libdmhost.so | grep NEEDED`. The current Android host loads the
   system Vulkan driver through `dlopen("libvulkan.so")` instead.
 
-Not yet verified: save persistence across restarts, long sessions / thermal
-sustained performance, and other GPUs/drivers.
+**Not yet verified:** save persistence across restarts, long sessions / thermal
+sustained performance beyond 80s, and other GPUs/drivers.
+
+## Optimization results (Adreno 740, SM-S911B)
+
+| Test | Config | Frame p50 | Frame p95 | Dropped | GPU p50 | Temp | Verdict |
+|------|--------|-----------|-----------|---------|---------|------|---------|
+| Baseline | docked, defaults | 16.7 ms | ~38 ms | 7/300 | 2–4 ms | ~64°C | 46 fps gameplay |
+| 1 | `DM_OPMODE=0` (handheld) | 16.7 ms | ~20 ms | 0/300 | 11–15 ms | ~53°C | **PASS** |
+| 2 | + `DM_VK_MT_REPLAY=1` | 16.5 ms | ~19 ms | 0/300 | 11 ms | ~53°C | **PASS** |
+| 3 | + `DM_NVN_ASYNC=1` | N/A | N/A | N/A | N/A | N/A | App backgrounded, untestable |
+| 4 | + `DM_VK_PACE_MEASURE=1` | 16.7 ms | ~20 ms | 0/300 | 11–13 ms | ~50°C | **PASS** |
+| 5 | + `DM_GPU_TURBO=need` | 16.7 ms | ~18 ms | 0/300 | 7–12 ms | ~52°C | **PASS** |
+
+**Final config (persisted in `android.tsv` + `game.tsv`):**
+```
+env	DM_OPMODE=0
+env	DM_OPMODE_LOCK=1
+env	DM_VK_MT_REPLAY=1
+env	DM_VK_PACE_MEASURE=1
+env	DM_GPU_TURBO=need
+op_mode	handheld
+fps_target	60
+fps_hold	1
+present_interval	1
+```
 
 ## Memory profile
 

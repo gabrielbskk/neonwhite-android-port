@@ -16,6 +16,7 @@ package	v0
 shader_versions	v0
 
 # ---- Files ----
+op_mode	handheld
 # every module main imports from
 modules	main subsdk0 sdk
 romfs_marker	Data/sharedassets56.resource
@@ -30,6 +31,10 @@ mem_stack	0x80000000
 app_pool	0x40000000
 # the NPDM declares 16 MB of system resource
 sys_resource	0x1000000
+
+fps_target	60
+fps_hold	1
+present_interval	1
 
 # ---- Shader split ----
 shader_groups	/Data/=data

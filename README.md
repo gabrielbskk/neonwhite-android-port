@@ -12,7 +12,7 @@
 <p align="center">
   <img alt="Status" src="https://img.shields.io/badge/status-boots%20%26%20renders-brightgreen">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Android%2010%2B-blue">
-  <img alt="GPU" src="https://img.shields.io/badge/GPU-Adreno%20%7C%20Mali%20%7C%20Xclipse%20%7C%20PowerVR-orange">
+  <img alt="GPU" src="https://img.shields.io/badge/GPU-Adreno%20(recommended)%20%7C%20Mali%2FPowerVR%20experimental-orange">
   <img alt="License" src="https://img.shields.io/badge/license-MIT-lightgrey">
   <img alt="Repo" src="https://img.shields.io/badge/repo-public-brightgreen">
 </p>
@@ -24,10 +24,10 @@
 | Component | Status | Notes |
 |-----------|--------|-------|
 | **Boot** | ✅ | Reaches title screen |
-| **Rendering** | ✅ | ~60 fps on Adreno 740 (SM-S911B) |
+| **Rendering** | ✅ | ~46 fps baseline; **~60 fps sustained with optimizations** on Adreno 740 (SM-S911B) |
 | **Audio** | ✅ | Intro movie plays with sound |
 | **Input** | ✅ | Touch / gamepad works |
-| **Saves** | ✅ | Auto-save functional |
+| **Saves** | ⚠️ | Save files created; **persistence across restarts not verified** |
 | **Shaders** | ✅ | 55,686 shaders translated |
 | **Memory** | ✅ | 1 GB app_pool fix applied |
 
@@ -43,8 +43,8 @@ neonwhite-android-port/
 ├── README.md                         # This file
 ├── .gitignore                        # Ignores APK, data pack, keys, build artifacts
 ├── 0100B9201406A000/                 # Game profile (nx2android metadata)
-│   ├── android.tsv                   # Android-specific settings
-│   ├── game.tsv                      # Core game metadata
+│   ├── android.tsv                   # Android-specific settings (optimized env vars)
+│   ├── game.tsv                      # Core game metadata (handheld, 60 fps target)
 │   ├── shader_map.tsv                # Shader translation map
 │   ├── shader_facts.tsv              # Shader facts
 │   ├── shader_pairs.tsv              # Shader pairs
@@ -53,7 +53,7 @@ neonwhite-android-port/
 │   └── shader_map.tsv.conflicts.tsv  # Map conflicts
 ├── docs/
 │   ├── BUILD.md                      # Build instructions
-│   └── STATUS.md                     # Detailed status & checklist
+│   └── STATUS.md                     # Detailed status, optimization results & checklist
 └── scripts/
     ├── install.sh                    # Install APK + data pack
     └── monitor.sh                    # Capture logs on device
@@ -103,19 +103,39 @@ Follow [`docs/BUILD.md`](docs/BUILD.md) — builds APK + data pack from your dum
 
 | GPU | Recommended Driver | Status |
 |-----|-------------------|--------|
-| **Adreno 740/730/660/650** | System (default) / Turnip | ✅ Tested (Adreno 740) |
-| **Mali (PanVK)** | PanVK / kbase | ⚠️ Experimental |
-| **Xclipse (RADV)** | RADV-Xclipse | ⚠️ Experimental |
-| **PowerVR** | System only | ⚠️ No custom driver |
+| **Adreno 740/730/660/650** | System (default) / Turnip | ✅ Tested (Adreno 740) — ~60 fps sustained with profile optimizations |
+| **Mali (PanVK)** | PanVK / kbase | ⚠️ Experimental — BC decode on CPU, geometry shaders untested |
+| **Xclipse (RADV)** | RADV-Xclipse | ⚠️ Experimental — untested |
+| **PowerVR** | System only | ⚠️ Experimental — vertex buffer rebind quirk, BC decode on CPU |
 
 > **Default = System driver.** Import a Turnip ZIP only if you want to test Mesa's Vulkan driver.
+> Mali and PowerVR lack BC hardware support; textures decode on CPU (4–8× memory). The nx2android README lists them as unsupported; the code has a fallback so they *may* run but are untested here.
+
+---
+
+## ⚡ Optimizations Applied
+
+The profile in `0100B9201406A000/` includes the following tested optimizations (Adreno 740):
+
+| Setting | Value | Effect |
+|---------|-------|--------|
+| `op_mode` | `handheld` | Renders at 720p (2.25× fewer pixels than 1080p docked) |
+| `DM_OPMODE` | `0` | Forces handheld at launch |
+| `DM_OPMODE_LOCK` | `1` | Prevents pause menu from overriding |
+| `DM_VK_MT_REPLAY` | `1` | Multithreaded Vulkan replay (replay thread) |
+| `DM_VK_PACE_MEASURE` | `1` | Aligns pacing to actual panel vsync |
+| `DM_GPU_TURBO` | `need` | Boosts GPU clock only when frame misses target |
+
+**Result:** gameplay ~60 fps sustained (frame time p50 16.7 ms, p95 ~20 ms, 0 dropped frames over 4500 frames), SoC ~52°C vs 64°C baseline.
+
+See [`docs/STATUS.md`](docs/STATUS.md#optimization-results-adreno-740-sm-s911b) for full A/B table.
 
 ---
 
 ## 📚 Documentation
 
 - [`docs/BUILD.md`](docs/BUILD.md) — Step-by-step build from dump to APK + data pack
-- [`docs/STATUS.md`](docs/STATUS.md) — Current status, memory-profile fix, test checklist
+- [`docs/STATUS.md`](docs/STATUS.md) — Current status, memory-profile fix, optimization results, test checklist
 
 ---
 
