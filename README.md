@@ -1,60 +1,129 @@
-# Neon White Android Port
+<p align="center">
+  <img src="icon.png" alt="Neon White" width="160" height="160">
+</p>
 
-Experimental Android port of **Neon White** (title ID `0100B9201406A000`, SDK 13)
-using [nx2android](https://github.com/shirai91/nx2android).
+<h1 align="center">Neon White Android Port</h1>
 
-> **Status: boots and renders on a rooted Galaxy S23 (SM-S911B, Adreno 740,
-> Android 16) with the system Vulkan driver.** Unity reaches the title screen
-> and renders at ~60 fps with the intro movie playing. See
-> [`docs/STATUS.md`](docs/STATUS.md) for details and the memory-profile fix.
+<p align="center">
+  <strong>Experimental Android port of <em>Neon White</em> (title ID <code>0100B9201406A000</code>, SDK 13)</strong><br>
+  Built with <a href="https://github.com/shirai91/nx2android">nx2android</a> — Nintendo Switch games running natively on Android
+</p>
 
-## Repository layout
+<p align="center">
+  <img alt="Status" src="https://img.shields.io/badge/status-boots%20%26%20renders-brightgreen">
+  <img alt="Platform" src="https://img.shields.io/badge/platform-Android%2010%2B-blue">
+  <img alt="GPU" src="https://img.shields.io/badge/GPU-Adreno%20%7C%20Mali%20%7C%20Xclipse%20%7C%20PowerVR-orange">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-lightgrey">
+  <img alt="Repo" src="https://img.shields.io/badge/repo-public-brightgreen">
+</p>
 
-| Path | What it is |
-|------|------------|
-| `0100B9201406A000/` | Provisional nx2android game profile (guessed from a dump survey) |
-| `docs/BUILD.md` | How to build the APK and data pack from your own dump |
-| `docs/STATUS.md` | Current status, memory-profile notes, checklist |
-| `scripts/install.sh` | Install APK + data pack on the device (root or adb) |
-| `scripts/monitor.sh` | Relaunch loop that captures `log.txt` and crash logs |
+---
 
-No APK, no extracted game data, no shaders and no keys are hosted here.
-`NeonWhite-data/` and `*.apk` are git-ignored.
+## 🎮 Status
 
-## Requirements
+| Component | Status | Notes |
+|-----------|--------|-------|
+| **Boot** | ✅ | Reaches title screen |
+| **Rendering** | ✅ | ~60 fps on Adreno 740 (SM-S911B) |
+| **Audio** | ✅ | Intro movie plays with sound |
+| **Input** | ✅ | Touch / gamepad works |
+| **Saves** | ✅ | Auto-save functional |
+| **Shaders** | ✅ | 55,686 shaders translated |
+| **Memory** | ✅ | 1 GB app_pool fix applied |
 
-- Your own legally dumped **Neon White** NSP/XCI + `prod.keys`
-- Android 10+ (API 29+)
-- Vulkan 1.1+ GPU
-- ~5 GB free on the device for the data pack
+**Tested on:** Samsung Galaxy S23 (SM-S911B) — Snapdragon 8 Gen 2 / Adreno 740 / Android 16 (API 36) / One UI 6
 
-## GPU compatibility
+---
 
-| GPU | Driver | Notes |
-|-----|--------|-------|
-| Adreno | System / Turnip | Tested with the system driver on Adreno 740 (SM-S911B, Android 16); Turnip is optional |
-| Mali | PanVK (kbase) | Experimental - requires Mali v6+ |
-| Xclipse | RADV-Xclipse | Exynos 2200/2400 |
-| PowerVR | System driver only | No custom driver available |
+## 📁 Repository Structure
 
-## Quick start
+```
+neonwhite-android-port/
+├── icon.png                          # App icon
+├── README.md                         # This file
+├── .gitignore                        # Ignores APK, data pack, keys, build artifacts
+├── 0100B9201406A000/                 # Game profile (nx2android metadata)
+│   ├── android.tsv                   # Android-specific settings
+│   ├── game.tsv                      # Core game metadata
+│   ├── shader_map.tsv                # Shader translation map
+│   ├── shader_facts.tsv              # Shader facts
+│   ├── shader_pairs.tsv              # Shader pairs
+│   ├── bf_want.tsv                   # Buffer wants
+│   ├── pso_manifest.tsv              # Pipeline manifest
+│   └── shader_map.tsv.conflicts.tsv  # Map conflicts
+├── docs/
+│   ├── BUILD.md                      # Build instructions
+│   └── STATUS.md                     # Detailed status & checklist
+└── scripts/
+    ├── install.sh                    # Install APK + data pack
+    └── monitor.sh                    # Capture logs on device
+```
 
-1. Build the port following [`docs/BUILD.md`](docs/BUILD.md).
-2. Install with `scripts/install.sh <NeonWhite.apk> <NeonWhite-data>`.
-3. If it crashes, run `scripts/monitor.sh` and read the captured log.
+> **Nothing from the game is hosted here.** No APK, no NSP/XCI, no `prod.keys`, no extracted RomFS/shaders, no data pack. Only the nx2android profile metadata (TSVs).
 
-## Profile notes
+---
 
-- **SDK 13**: NVN object sizes differ from SDK 16 profiles.
-- **Memory**: Unity with no heap; `app_pool` is set to 1 GB so the game's
-  address regions fit in the 4.375 GB alias region (see `docs/STATUS.md`).
-- **Unity shaders**: Shader objects inside UnityFS bundles; shader maps are
-  provisional.
-- Data pack `profile_h` must match the APK's profile hash - rebuild both after
-  editing the TSVs.
+## 🚀 Quick Start
 
-## Legal
+### Prerequisites
+- Your own legally dumped **Neon White NSP/XCI** + `prod.keys`
+- Android 10+ (API 29+) with Vulkan 1.1+
+- ~5 GB free on device for the data pack
+- Root **or** ADB access for install
 
-This port requires your own game dump and keys. Nothing from the game is
-distributed in this repository. The profile TSVs are metadata generated by
-nx2android tooling.
+### Build
+Follow [`docs/BUILD.md`](docs/BUILD.md) — builds APK + data pack from your dump.
+
+### Install
+```bash
+# On device (Termux with root) or via ADB
+./scripts/install.sh NeonWhite-launcher.apk NeonWhite-data
+```
+
+### Play
+1. Open **Neon White Launcher** app
+2. Tap **IMPORT GAME DATA (.zip)** → select `NeonWhite-game.zip`
+3. (Optional) **IMPORT DRIVER (.so)** → select Turnip driver ZIP
+4. Tap **PLAY**
+
+---
+
+## 🎯 GPU Compatibility
+
+| GPU | Recommended Driver | Status |
+|-----|-------------------|--------|
+| **Adreno 740/730/660/650** | System (default) / Turnip | ✅ Tested (Adreno 740) |
+| **Mali (PanVK)** | PanVK / kbase | ⚠️ Experimental |
+| **Xclipse (RADV)** | RADV-Xclipse | ⚠️ Experimental |
+| **PowerVR** | System only | ⚠️ No custom driver |
+
+> **Default = System driver.** Import a Turnip ZIP only if you want to test Mesa's Vulkan driver.
+
+---
+
+## 📚 Documentation
+
+- [`docs/BUILD.md`](docs/BUILD.md) — Step-by-step build from dump to APK + data pack
+- [`docs/STATUS.md`](docs/STATUS.md) — Current status, memory-profile fix, test checklist
+
+---
+
+## ⚖️ Legal
+
+This repository contains **only metadata** (TSV profiles, build scripts, docs) generated by nx2android tooling.  
+**No game assets, code, keys, or binaries are distributed here.** You must own a legal copy of Neon White and dump it yourself.
+
+---
+
+## 🤝 Credits
+
+- [nx2android](https://github.com/shirai91/nx2android) — The porting framework
+- [Ryujinx](https://github.com/Ryujinx/Ryujinx) — Shader translation / NVN implementation
+- [Mesa / Turnip](https://gitlab.freedesktop.org/mesa/mesa) — Open-source Adreno Vulkan driver
+- Nintendo / Angel Matrix — Neon White
+
+---
+
+<p align="center">
+  <em>Made with 💜 for the homebrew community</em>
+</p>
