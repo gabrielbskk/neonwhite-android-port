@@ -31,7 +31,9 @@
 | **Shaders** | ✅ | 55,686 shaders translated |
 | **Memory** | ✅ | 1 GB app_pool fix applied |
 
-**Tested on:** Samsung Galaxy S23 (SM-S911B) — Snapdragon 8 Gen 2 / Adreno 740 / Android 16 (API 36) / One UI 6
+**Tested on:** Samsung Galaxy S23 (SM-S911B) — Snapdragon 8 Gen 2 / **Adreno 740** / Android 16 (API 36) / One UI 6
+
+> Only Adreno 740 was tested. Other Adreno (730/660/650), Mali, Xclipse, PowerVR are untested.
 
 ---
 
@@ -44,7 +46,7 @@ neonwhite-android-port/
 ├── .gitignore                        # Ignores APK, data pack, keys, build artifacts
 ├── 0100B9201406A000/                 # Game profile (nx2android metadata)
 │   ├── android.tsv                   # Android-specific settings (optimized env vars)
-│   ├── game.tsv                      # Core game metadata (handheld, 60 fps target)
+│   ├── game.tsv                      # Core game metadata (handheld)
 │   ├── shader_map.tsv                # Shader translation map
 │   ├── shader_facts.tsv              # Shader facts
 │   ├── shader_pairs.tsv              # Shader pairs
@@ -68,7 +70,7 @@ neonwhite-android-port/
 | | Minimum (estimated) | Tested / Recommended |
 |---|---|---|
 | **Android** | 10 (API 29) | 14+ (One UI 6 / HyperOS / Pixel UI) |
-| **GPU** | Vulkan 1.1+ | **Adreno 740/730/660/650** (system driver) |
+| **GPU** | Vulkan 1.1+ | **Adreno 740** (system driver) |
 | **Storage** | ~5.5 GB free | 8 GB+ (data pack 4.9 GB + cache) |
 | **RAM** | **6 GB** ⚠️ | **8 GB+** (S23 = 8 GB) |
 | **Access** | ADB | Root (Termux) or ADB |
@@ -103,7 +105,8 @@ Follow [`docs/BUILD.md`](docs/BUILD.md) — builds APK + data pack from your dum
 
 | GPU | Recommended Driver | Status |
 |-----|-------------------|--------|
-| **Adreno 740/730/660/650** | System (default) / Turnip | ✅ Tested (Adreno 740) — ~60 fps sustained with profile optimizations |
+| **Adreno 740** | System (default) / Turnip | ✅ Tested — ~60 fps sustained with profile optimizations |
+| **Adreno 730/660/650** | System / Turnip | ⚠️ Untested |
 | **Mali (PanVK)** | PanVK / kbase | ⚠️ Experimental — BC decode on CPU, geometry shaders untested |
 | **Xclipse (RADV)** | RADV-Xclipse | ⚠️ Experimental — untested |
 | **PowerVR** | System only | ⚠️ Experimental — vertex buffer rebind quirk, BC decode on CPU |
@@ -120,15 +123,15 @@ The profile in `0100B9201406A000/` includes the following tested optimizations (
 | Setting | Value | Effect |
 |---------|-------|--------|
 | `op_mode` | `handheld` | Renders at 720p (2.25× fewer pixels than 1080p docked) |
-| `DM_OPMODE` | `0` | Forces handheld at launch |
-| `DM_OPMODE_LOCK` | `1` | Prevents pause menu from overriding |
 | `DM_VK_MT_REPLAY` | `1` | Multithreaded Vulkan replay (replay thread) |
 | `DM_VK_PACE_MEASURE` | `1` | Aligns pacing to actual panel vsync |
 | `DM_GPU_TURBO` | `need` | Boosts GPU clock only when frame misses target |
 
-**Result:** gameplay ~60 fps sustained (frame time p50 16.7 ms, p95 ~20 ms, 0 dropped frames over 4500 frames), SoC ~52°C vs 64°C baseline.
+**Result:** gameplay ~60 fps sustained (frame time p50 16.7 ms, p95 ~20 ms, 0 drops at each 300-frame checkpoint), SoC ~52°C vs 64°C baseline.
 
-See [`docs/STATUS.md`](docs/STATUS.md#optimization-results-adreno-740-sm-s911b) for full A/B table.
+> The 60 fps result was measured with additional `DM_OPMODE=0` and `DM_OPMODE_LOCK=1` in `env.txt` at runtime. These were removed from the persisted profile to keep only compiling keys.
+
+See [`docs/STATUS.md`](docs/STATUS.md#optimization-results-adreno-740-sm-s911b) for full A/B table and caveats.
 
 ---
 

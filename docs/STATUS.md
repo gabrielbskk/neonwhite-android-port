@@ -24,6 +24,13 @@ Vulkan driver (512.676.1); Turnip was not needed.
 **Not yet verified:** save persistence across restarts, long sessions / thermal
 sustained performance beyond 80s, and other GPUs/drivers.
 
+**Profile note:** `fps_target`, `fps_hold`, `present_interval` were removed from
+`game.tsv` — they do not compile with current nx2android (commit 5d00896).
+The 60 fps result came from `env.txt` with `DM_OPMODE=0`, `DM_OPMODE_LOCK=1`,
+`DM_VK_MT_REPLAY=1`, `DM_VK_PACE_MEASURE=1`, `DM_GPU_TURBO=need` + `op_mode handheld`.
+Current profile keeps only the three that compile: `DM_VK_MT_REPLAY=1`,
+`DM_VK_PACE_MEASURE=1`, `DM_GPU_TURBO=need` + `op_mode handheld` in `game.tsv`.
+
 ## Optimization results (Adreno 740, SM-S911B)
 
 | Test | Config | Frame p50 | Frame p95 | Dropped | GPU p50 | Temp | Verdict |
@@ -35,17 +42,24 @@ sustained performance beyond 80s, and other GPUs/drivers.
 | 4 | + `DM_VK_PACE_MEASURE=1` | 16.7 ms | ~20 ms | 0/300 | 11–13 ms | ~50°C | **PASS** |
 | 5 | + `DM_GPU_TURBO=need` | 16.7 ms | ~18 ms | 0/300 | 7–12 ms | ~52°C | **PASS** |
 
-**Final config (persisted in `android.tsv` + `game.tsv`):**
+**Notes on table:**
+- Tests 1–5 are cumulative (each adds to previous), so individual gains are not isolated.
+- GPU p50 in docked (2–4 ms) vs handheld (11–15 ms) is incoherent; needs re-measurement.
+- "Sustained" covers only ~80 s; 30 min thermal session needed.
+- 0 drops over 4500 frames: log shows 0/300 at each 300-frame checkpoint; full log not published.
+
+## Current profile config (compiles)
+
+`0100B9201406A000/android.tsv`:
 ```
-env	DM_OPMODE=0
-env	DM_OPMODE_LOCK=1
 env	DM_VK_MT_REPLAY=1
 env	DM_VK_PACE_MEASURE=1
 env	DM_GPU_TURBO=need
+```
+
+`0100B9201406A000/game.tsv`:
+```
 op_mode	handheld
-fps_target	60
-fps_hold	1
-present_interval	1
 ```
 
 ## Memory profile

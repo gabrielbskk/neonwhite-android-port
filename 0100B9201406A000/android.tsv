@@ -2,8 +2,6 @@
 status	experimental
 package	org.nx2a.t0100b9201406a000
 orientation	landscape
-env	DM_OPMODE=0
-env	DM_OPMODE_LOCK=1
 env	DM_VK_MT_REPLAY=1
 env	DM_VK_PACE_MEASURE=1
 env	DM_GPU_TURBO=need
